@@ -30,7 +30,7 @@ module.exports = () => {
   return {
     name: 'JedzTo',
     scheme: 'enategamultivendor',
-    version: '1.1.27',
+    version: '1.1.28',
     description:
       'JedzTo is a food ordering & delivery app built in React Native using Expo for iOS and Android.',
     slug: 'enategamultivendor',
@@ -105,7 +105,7 @@ module.exports = () => {
       androidCollapsedTitle: 'JedzTo'
     },
     android: {
-      versionCode: 127,
+      versionCode: 128,
       package: 'com.jedzto.app',
       userInterfaceStyle: 'dark',
       googleServicesFile: './google-services.json',
@@ -184,7 +184,7 @@ module.exports = () => {
           }
         }
       : {},
-    runtimeVersion: '1.1.27',
+    runtimeVersion: '1.1.28',
     ...(useEasAccount
       ? {
           updates: {
