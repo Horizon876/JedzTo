@@ -932,6 +932,7 @@ export const restaurant = `query Restaurant($id:String,$latitude:Float,$longitud
         description
         ingredients
         isOutOfStock
+        is18Plus
         variations{
           _id
           title
@@ -1170,6 +1171,7 @@ export const popularFoodItems = `query popularFoodItems($restaurantId: String!) 
     isActive
     createdAt
     isOutOfStock
+    is18Plus
     variations {
     _id
     title 

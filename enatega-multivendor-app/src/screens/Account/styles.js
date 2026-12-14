@@ -29,34 +29,55 @@ const styles = (props = null) =>
     //Modal
     centeredView: {
       flex: 1,
-      justifyContent: 'flex-end',
-      backgroundColor: 'rgba(0,0,0,0.5)'
+      justifyContent: 'flex-end'
+    },
+    modalBackdrop: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: 'rgba(0,0,0,0.55)'
+    },
+    modalDismissHit: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.01)'
     },
     modalView: {
       width: '100%',
-      minHeight: scale(280),
-      gap: scale(16),
-      backgroundColor: props !== null ? (props.cardBackground || props.themeBackground) : '#FFFFFF',
+      backgroundColor: props?.ThemeValue === 'Dark' ? '#1C1C1E' : (props?.cardBackground || '#FFFFFF'),
       borderTopLeftRadius: scale(24),
       borderTopRightRadius: scale(24),
-      paddingHorizontal: scale(24),
-      paddingTop: scale(28),
-      paddingBottom: scale(40),
-      borderWidth: 1,
-      borderColor: props !== null ? (props.customBorder || props.color10) : '#E5E7EB',
-      alignItems: 'stretch'
+      paddingHorizontal: scale(20),
+      paddingTop: scale(10),
+      alignItems: 'center',
+      borderTopWidth: 1,
+      borderColor: props?.ThemeValue === 'Dark' ? '#2C2C2E' : '#E5E7EB'
+    },
+    modalHandle: {
+      width: scale(40),
+      height: scale(4),
+      borderRadius: scale(2),
+      backgroundColor: props?.ThemeValue === 'Dark' ? '#3A3A3C' : '#D1D5DB',
+      marginBottom: scale(18)
+    },
+    modalIconWrap: {
+      width: scale(56),
+      height: scale(56),
+      borderRadius: scale(28),
+      backgroundColor: 'rgba(220, 38, 38, 0.14)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: scale(14)
     },
     modalTitle: {
-      marginBottom: scale(4)
+      marginBottom: scale(8)
     },
     modalBody: {
-      fontSize: scale(16),
-      lineHeight: scale(24),
-      marginBottom: scale(10)
+      lineHeight: scale(20),
+      paddingHorizontal: scale(8),
+      marginBottom: scale(6)
     },
     modalActions: {
-      marginTop: scale(12),
-      gap: scale(16)
+      width: '100%',
+      marginTop: scale(18),
+      gap: scale(10)
     },
     hubScreen: {
       backgroundColor: props?.ThemeValue === 'Dark' ? '#121212' : (props?.gray100 || '#F3F4F6')
@@ -66,40 +87,104 @@ const styles = (props = null) =>
       paddingHorizontal: scale(16),
       paddingTop: scale(16),
       paddingBottom: scale(110),
-      gap: scale(14)
+      gap: scale(8)
     },
-    hubCard: {
-      backgroundColor: props?.ThemeValue === 'Dark' ? '#1C1C1E' : (props?.cardBackground || '#F8F9FA'),
+    hubProfileCard: {
+      backgroundColor: props?.ThemeValue === 'Dark' ? '#1C1C1E' : (props?.cardBackground || '#FFFFFF'),
       borderRadius: scale(16),
       borderWidth: 1,
       borderColor: props?.ThemeValue === 'Dark' ? '#2C2C2E' : '#E5E7EB',
+      paddingVertical: scale(16),
       paddingHorizontal: scale(16),
+      flexDirection: props?.isRTL ? 'row-reverse' : 'row',
+      alignItems: 'center',
+      marginBottom: scale(6)
+    },
+    hubAvatar: {
+      width: scale(52),
+      height: scale(52),
+      borderRadius: scale(26),
+      backgroundColor: '#00A8FF',
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: props?.isRTL ? 0 : scale(14),
+      marginLeft: props?.isRTL ? scale(14) : 0
+    },
+    hubProfileText: {
+      flex: 1
+    },
+    hubProfileMeta: {
+      marginTop: scale(2)
+    },
+    hubSectionLabel: {
+      marginTop: scale(10),
+      marginBottom: scale(6),
+      marginLeft: scale(4),
+      letterSpacing: 0.6,
+      textTransform: 'uppercase'
+    },
+    hubCard: {
+      backgroundColor: props?.ThemeValue === 'Dark' ? '#1C1C1E' : (props?.cardBackground || '#FFFFFF'),
+      borderRadius: scale(14),
+      borderWidth: 1,
+      borderColor: props?.ThemeValue === 'Dark' ? '#2C2C2E' : '#E5E7EB',
+      paddingHorizontal: scale(12),
       paddingVertical: scale(4),
       overflow: 'hidden'
     },
     hubRow: {
-      paddingVertical: scale(14),
-      gap: scale(4)
+      paddingVertical: scale(10),
+      gap: scale(2)
     },
     hubLinkRow: {
       flexDirection: props?.isRTL ? 'row-reverse' : 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: scale(16),
-      minHeight: scale(52)
+      paddingVertical: scale(12),
+      minHeight: scale(48)
+    },
+    hubLinkLeft: {
+      flexDirection: props?.isRTL ? 'row-reverse' : 'row',
+      alignItems: 'center',
+      gap: scale(10),
+      flex: 1,
+      paddingRight: scale(8)
+    },
+    hubIconWrap: {
+      width: scale(32),
+      height: scale(32),
+      borderRadius: scale(9),
+      backgroundColor: 'rgba(0, 168, 255, 0.14)',
+      alignItems: 'center',
+      justifyContent: 'center'
     },
     hubRowDivider: {
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: props?.ThemeValue === 'Dark' ? '#2C2C2E' : '#E5E7EB'
     },
     hubDeleteBtn: {
-      marginTop: scale(4),
-      height: scale(48),
-      borderRadius: 40,
-      borderWidth: 0,
-      backgroundColor: props !== null ? props.red600 : '#DC2626',
+      marginTop: scale(16),
+      minHeight: scale(52),
+      borderRadius: scale(14),
+      borderWidth: 1,
+      borderColor: 'rgba(220, 38, 38, 0.35)',
+      backgroundColor: 'rgba(220, 38, 38, 0.08)',
+      paddingHorizontal: scale(12),
+      paddingVertical: scale(10),
+      flexDirection: props?.isRTL ? 'row-reverse' : 'row',
+      alignItems: 'center',
+      gap: scale(10)
+    },
+    hubDeleteIconWrap: {
+      width: scale(32),
+      height: scale(32),
+      borderRadius: scale(9),
+      backgroundColor: 'rgba(220, 38, 38, 0.16)',
       alignItems: 'center',
       justifyContent: 'center'
+    },
+    hubDeleteText: {
+      flex: 1
     },
     btn: {
       display: 'flex',
@@ -107,12 +192,13 @@ const styles = (props = null) =>
       alignItems: 'center',
       alignSelf: 'stretch',
       height: scale(48),
-      borderRadius: 40,
+      borderRadius: scale(14),
       borderWidth: 1,
-      backgroundColor: props !== null ? props.color3 : 'transparent'
+      backgroundColor: 'transparent'
     },
     btnCancel: {
-      borderColor: props !== null ? props.linkColor : '#00A8FF'
+      borderColor: props?.ThemeValue === 'Dark' ? '#3A3A3C' : '#E5E7EB',
+      backgroundColor: props?.ThemeValue === 'Dark' ? '#2C2C2E' : '#F3F4F6'
     },
     btnDelete: {
       borderWidth: 0,

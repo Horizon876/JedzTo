@@ -77,6 +77,12 @@ export function getPopulatedCartQuantityTotal(restaurant, cart = []) {
   return populateCart(restaurant, cart).reduce((sum, item) => sum + Number(item.quantity || 0), 0)
 }
 
+export function cartContainsAdultItems(restaurant, cart = []) {
+  const foods = restaurant?.categories?.flatMap((category) => category.foods) ?? []
+  const foodById = new Map(foods.map((food) => [food._id, food]))
+  return (cart || []).some((item) => Boolean(foodById.get(item._id)?.is18Plus))
+}
+
 export function populateCart(restaurant, cart = []) {
   if (!restaurant) return []
 

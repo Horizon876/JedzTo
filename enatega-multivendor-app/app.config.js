@@ -6,7 +6,9 @@ module.exports = () => {
     process.env.EXPO_PUBLIC_GOOGLE_IOS_REVERSED_CLIENT_ID
   // Local Expo Go works without login when owner/EAS project are omitted.
   const useEasAccount = Boolean(
-    process.env.EXPO_TOKEN || process.env.EXPO_PUBLIC_USE_EAS === '1'
+    process.env.EAS_BUILD ||
+    process.env.EXPO_TOKEN ||
+    process.env.EXPO_PUBLIC_USE_EAS === '1'
   )
 
   const fallbackUrlTypes = [
@@ -32,14 +34,14 @@ module.exports = () => {
     description:
       'JedzTo is a food ordering & delivery app built in React Native using Expo for iOS and Android.',
     slug: 'enategamultivendor',
-    ...(useEasAccount ? { owner: 'ninjas_code' } : {}),
+    ...(useEasAccount ? { owner: 'horizon876' } : {}),
     ...(useEasAccount
       ? { experiments: { buildCacheProvider: 'eas' } }
       : {}),
     androidStatusBar: {
       backgroundColor: '#00000000',
       translucent: true,
-      barStyle: 'dark-content'
+      barStyle: 'light-content'
     },
     splash: {
       image: './assets/splash.png',
@@ -60,7 +62,7 @@ module.exports = () => {
     },
     icon: './assets/appIcon.png',
     assetBundlePatterns: ['**/*'],
-    userInterfaceStyle: 'automatic',
+    userInterfaceStyle: 'dark',
     ios: {
       splash: {
         image: './assets/splash.png',
@@ -77,7 +79,7 @@ module.exports = () => {
             : 'development'
       },
       supportsTablet: true,
-      userInterfaceStyle: 'automatic',
+      userInterfaceStyle: 'dark',
       bundleIdentifier: 'com.enatega.multivendor',
       icon: './assets/appIcon.png',
       googleServicesFile: './GoogleService-Info.plist',
@@ -104,8 +106,8 @@ module.exports = () => {
     },
     android: {
       versionCode: 127,
-      package: 'com.enatega.multivendor',
-      userInterfaceStyle: 'automatic',
+      package: 'com.jedzto.app',
+      userInterfaceStyle: 'dark',
       googleServicesFile: './google-services.json',
       splash: {
         image: './assets/splash.png',
@@ -157,7 +159,7 @@ module.exports = () => {
       [
         'expo-updates',
         {
-          username: 'ninjas_code'
+          username: 'horizon876'
         }
       ],
       [
@@ -178,7 +180,7 @@ module.exports = () => {
     extra: useEasAccount
       ? {
           eas: {
-            projectId: '331d4e5b-b12a-434a-92ec-d6d283dc0e46'
+            projectId: '55e121d5-beff-4027-a853-5332d11bd944'
           }
         }
       : {},
@@ -186,7 +188,7 @@ module.exports = () => {
     ...(useEasAccount
       ? {
           updates: {
-            url: 'https://u.expo.dev/331d4e5b-b12a-434a-92ec-d6d283dc0e46'
+            url: 'https://u.expo.dev/55e121d5-beff-4027-a853-5332d11bd944'
           }
         }
       : {})

@@ -37,23 +37,40 @@ export default function useLocation() {
   }
 
   const getCurrentLocation = async () => {
-    const location = await getLocationFromStorage()
-    if (location) return { coords: location }
-    const { status } = await askLocationPermission()
-
-    
-    if (status === 'granted') {
-      try {
-        const location = await Location.getCurrentPositionAsync({
-          enableHighAccuracy: true
-        })
-        return { ...location, error: false }
-      } catch (e) {
-        console.log("location error", e)
-        return { error: true, message: e.message }
-      }
+    const stored = await getLocationFromStorage()
+    if (stored?.latitude && stored?.longitude) {
+      return { coords: stored, error: false }
     }
-    return { error: true, message: 'Location permission was not granted' }
+    const { status } = await askLocationPermission()
+    if (status !== 'granted') {
+      return { error: true, message: 'Location permission was not granted' }
+    }
+
+    const withTimeout = (promise, ms) =>
+      Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Location timed out')), ms)
+        )
+      ])
+
+    try {
+      const lastKnown = await Location.getLastKnownPositionAsync().catch(() => null)
+      const accuracy =
+        Location.Accuracy?.Balanced ?? Location.Accuracy?.Low ?? 3
+      const fresh = await withTimeout(
+        Location.getCurrentPositionAsync({ accuracy }),
+        5000
+      ).catch(() => null)
+      const coords = fresh?.coords || lastKnown?.coords
+      if (!coords?.latitude || !coords?.longitude) {
+        return { error: true, message: 'Could not get location' }
+      }
+      return { coords, error: false }
+    } catch (e) {
+      console.log('location error', e)
+      return { error: true, message: e.message }
+    }
   }
 
   return { getCurrentLocation, getLocationPermission }

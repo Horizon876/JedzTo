@@ -6,6 +6,22 @@
  */
 const ReactNative = require('react-native')
 
+// Android 15+/16 edge-to-edge removed several StatusBar static APIs.
+const StatusBar = ReactNative.StatusBar
+if (StatusBar) {
+  for (const name of [
+    'setBackgroundColor',
+    'setBarStyle',
+    'setTranslucent',
+    'setHidden',
+    'setNetworkActivityIndicatorVisible'
+  ]) {
+    if (typeof StatusBar[name] !== 'function') {
+      StatusBar[name] = () => {}
+    }
+  }
+}
+
 let nextHandle = 1
 
 const InteractionManager = {

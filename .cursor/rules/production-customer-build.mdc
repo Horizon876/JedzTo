@@ -5,26 +5,40 @@ alwaysApply: true
 
 # Production customer app build
 
-**Tag:** `production-customer-build-2026-11-15`  
+**GitHub:** `https://github.com/Horizon876/JedzTo` (`main`)  
+**Tag:** `production-customer-build-2026-12-14`  
 **App:** `enatega-multivendor-app` (JedzTo customer / Expo)  
+**EAS project:** `horizon876` / `55e121d5-beff-4027-a853-5332d11bd944`  
 **API:** production `https://jedzto-production.up.railway.app` (`APP_ENV=production`)
 
 ## What to build on MacBook
 
 When the user asks to build for production / App Store / Play Store / EAS:
 
-1. Work from the tagged commit (or `main` after pull if tag is on tip).
+1. Clone/pull `https://github.com/Horizon876/JedzTo.git`, checkout tag `production-customer-build-2026-12-14` (or `main` if the tag is on tip).
 2. Build **customer app only** (`enatega-multivendor-app`), not rider/kitchen/admin unless asked.
 3. Use **production** profile / `APP_ENV=production` — do **not** point at localhost API.
 4. Online payments: **Stripe only** (Autopay removed).
-5. Prefer EAS production profiles already in the project (`eas build --profile production`).
+5. Prefer EAS production profiles already in the project:
+
+```bash
+git pull origin main
+git checkout production-customer-build-2026-12-14
+cd enatega-multivendor-app
+npx eas-cli login
+npx eas-cli build --profile production --platform ios
+```
+
+`.env` is gitignored. Store production env (API URL, Google Maps keys) is in `eas.json` profile `production` — do not copy a local `.env` that points at localhost. Mapbox token stays out of git (GitHub push protection); set `EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN` as an EAS project secret if the overlay is needed.
 
 ## Notable changes in this candidate
 
 - Railway production API for all clients.
 - iOS `aps-environment` = `production` for store / EAS production builds.
-- Privacy + terms HTTPS on `jedzto.com` (ASCII paths `/polityka-prywatnosci`, `/regulamin`).
+- Privacy + terms HTTPS on `jedzto.com` (`/polityka-prywatnosci`, `/regulamin`, `/regulamin-alkohol`).
 - Stripe only (Autopay removed).
+- 18+ checkout checkbox when the cart has alcohol.
+- Android package `com.jedzto.app`; iOS bundle still `com.enatega.multivendor`.
 
 ## Do not
 

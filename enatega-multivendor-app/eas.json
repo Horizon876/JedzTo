@@ -32,10 +32,28 @@
       "env": {
         "APP_ENV": "production",
         "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_JEDZTO_API_URL": "https://jedzto-production.up.railway.app"
+        "EXPO_PUBLIC_USE_EAS": "1",
+        "EXPO_PUBLIC_JEDZTO_API_URL": "https://jedzto-production.up.railway.app",
+        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY_ANDROID": "AIzaSyDh11TdrC7Ux0kOo7AkipQNrwh3kUPpEzU",
+        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY_IOS": "AIzaSyDh11TdrC7Ux0kOo7AkipQNrwh3kUPpEzU"
       },
       "ios": {
         "image": "macos-sequoia-15.6-xcode-26.2"
+      }
+    },
+    "production-apk": {
+      "channel": "production",
+      "distribution": "store",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_ENV": "production",
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_USE_EAS": "1",
+        "EXPO_PUBLIC_JEDZTO_API_URL": "https://jedzto-production.up.railway.app",
+        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY_ANDROID": "AIzaSyDh11TdrC7Ux0kOo7AkipQNrwh3kUPpEzU",
+        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY_IOS": "AIzaSyDh11TdrC7Ux0kOo7AkipQNrwh3kUPpEzU"
       }
     }
   },

@@ -556,6 +556,13 @@ export const en = {
   acceptTermsLinkTerms: 'terms of service',
   acceptTermsLinkPrivacy: 'privacy policy',
   acceptTermsRequired: 'Please accept the terms and privacy policy',
+  alcoholTermsStart: 'I confirm that I am at least 18 years old and I accept the ',
+  alcoholTermsLink: 'alcoholic beverages terms',
+  alcoholTermsEnd: '.',
+  alcoholTerms: 'Alcohol (18+)',
+  alcoholTermsRequired:
+    'Please confirm you are 18+ and accept the alcoholic beverages terms to place this order.',
+  alcoholTermsTitle: 'Alcohol 18+',
   continueAsGuest: 'Continue as Guest',
   checkoutGateTitle: 'How would you like to checkout?',
   checkoutGateSubtitle: 'Sign in, or continue as a guest with your name and phone.',

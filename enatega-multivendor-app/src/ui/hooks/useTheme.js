@@ -3,10 +3,9 @@ import { useEffect, useState } from 'react'
 import { useColorScheme } from 'react-native'
 import { THEME_PREFERENCE_KEY } from '../ThemeReducer/ThemeReducer'
 
-export const resolveThemeValue = (preference, systemScheme) => {
-  if (preference === 'Dark') return 'Dark'
-  if (preference === 'Pink') return 'Pink'
-  return systemScheme === 'dark' ? 'Dark' : 'Pink'
+export const resolveThemeValue = (_preference, _systemScheme) => {
+  // JedzTo is always dark (same as iOS).
+  return 'Dark'
 }
 
 export const useTheme = () => {

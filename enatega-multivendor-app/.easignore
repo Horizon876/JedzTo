@@ -1,0 +1,13 @@
+android
+ios
+node_modules
+.metro-cache
+dist
+.tmp
+.expo
+web-build
+*.apk
+*.aab
+*.hprof
+.gradle
+build/

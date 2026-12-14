@@ -24,6 +24,7 @@ import styles, { ACCENT } from './styles'
 
 const FALLBACK_TERMS_URL = 'https://jedzto.com/regulamin'
 const FALLBACK_PRIVACY_URL = 'https://jedzto.com/polityka-prywatnosci'
+const FALLBACK_ALCOHOL_TERMS_URL = 'https://jedzto.com/regulamin-alkohol'
 
 const SectionHeader = ({ title, themedStyles }) => (
   <View style={themedStyles.sectionHeader}>
@@ -180,6 +181,14 @@ function Profile(props) {
           muted={MUTED}
           text={text}
           onPress={() => openUrl(PRIVACY_POLICY, FALLBACK_PRIVACY_URL)}
+        />
+        <MenuRow
+          icon='wine-outline'
+          title={t('alcoholTerms')}
+          themedStyles={themedStyles}
+          muted={MUTED}
+          text={text}
+          onPress={() => openUrl(FALLBACK_ALCOHOL_TERMS_URL, FALLBACK_ALCOHOL_TERMS_URL)}
           last
         />
       </View>

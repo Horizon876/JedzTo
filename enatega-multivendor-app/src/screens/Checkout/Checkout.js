@@ -36,7 +36,7 @@ import { PaymentModeOption } from '../../components/Checkout/PaymentOption'
 import { isOpen } from '../../utils/customFunctions'
 import { WrongAddressModal } from '../../components/Checkout/WrongAddressModal'
 import { calculateOrderPricing } from '../../utils/orderPricing'
-import { populateCart } from '../../utils/populateCart'
+import { cartContainsAdultItems, populateCart } from '../../utils/populateCart'
 import CachedImage from '../../components/CachedImage'
 import { IMAGE_LINK } from '../../utils/constants'
 
@@ -46,6 +46,7 @@ import { endEphemeralGuestAfterOrder } from '../../utils/customerDetailsStorage'
 
 const FALLBACK_TERMS_URL = 'https://jedzto.com/regulamin'
 const FALLBACK_PRIVACY_URL = 'https://jedzto.com/polityka-prywatnosci'
+const FALLBACK_ALCOHOL_TERMS_URL = 'https://jedzto.com/regulamin-alkohol'
 
 const PLACEORDER = gql`
   ${placeOrder}
@@ -99,6 +100,8 @@ function Checkout(props) {
   const [paymentMode, setPaymentMode] = useState(null)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [termsError, setTermsError] = useState(false)
+  const [acceptedAlcohol, setAcceptedAlcohol] = useState(false)
+  const [alcoholError, setAlcoholError] = useState(false)
   const COD_CASH_FEE = 2
   const openLegalUrl = useCallback(async (url) => {
     const target = url || FALLBACK_TERMS_URL
@@ -114,6 +117,17 @@ function Checkout(props) {
   const [orderConfirmedTime, setOrderConfirmedTime] = useState(null)
 
   const restaurant = data?.restaurant
+  const hasAlcohol = useMemo(
+    () => cartContainsAdultItems(restaurant, cart),
+    [restaurant, cart]
+  )
+
+  useEffect(() => {
+    if (!hasAlcohol) {
+      setAcceptedAlcohol(false)
+      setAlcoholError(false)
+    }
+  }, [hasAlcohol])
 
   const onModalOpen = (modalRef) => {
     const modal = modalRef.current
@@ -696,6 +710,13 @@ function Checkout(props) {
       setTermsError(true)
       return false
     }
+    if (hasAlcohol && !acceptedAlcohol) {
+      setAlcoholError(true)
+      FlashMessage({
+        message: t('alcoholTermsRequired')
+      })
+      return false
+    }
     // Phone number is enough to place an order — OTP verification is only
     // required when applying a discount code (voucher modal).
     if (!profile?.phone?.length) {
@@ -1252,7 +1273,45 @@ function Checkout(props) {
                       {t('acceptTermsLinkPrivacy')}
                     </Text>
                   </Text>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+                {hasAlcohol ? (
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      setAcceptedAlcohol((v) => {
+                        const next = !v
+                        if (next) setAlcoholError(false)
+                        return next
+                      })
+                    }}
+                    style={styles(currentTheme).termsRow}
+                  >
+                    <View
+                      style={[
+                        styles().termsCheckbox,
+                        acceptedAlcohol && styles().termsCheckboxChecked,
+                        alcoholError && !acceptedAlcohol && styles().termsCheckboxError
+                      ]}
+                    >
+                      {acceptedAlcohol ? <Feather name='check' size={scale(14)} color='#FFFFFF' /> : null}
+                    </View>
+                    <Text
+                      style={[
+                        styles(currentTheme).termsText,
+                        alcoholError && !acceptedAlcohol && styles().termsTextError
+                      ]}
+                    >
+                      {t('alcoholTermsStart')}
+                      <Text
+                        style={[styles().termsLink, alcoholError && !acceptedAlcohol && styles().termsLinkError]}
+                        onPress={() => openLegalUrl(FALLBACK_ALCOHOL_TERMS_URL)}
+                      >
+                        {t('alcoholTermsLink')}
+                      </Text>
+                      {t('alcoholTermsEnd')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
                 {!paymentMode ? (
                   <TouchableOpacity
                     activeOpacity={0.85}

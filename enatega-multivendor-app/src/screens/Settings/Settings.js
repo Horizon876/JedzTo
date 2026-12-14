@@ -406,28 +406,6 @@ function Settings(props) {
               )}
             </TouchableOpacity>
           </View>
-          <View
-            style={[
-              styles(currentTheme).languageContainer,
-              styles().checkboxSettings
-            ]}
-          >
-            <View>
-              <CheckboxBtn checked={darkTheme} onPress={() => toggleTheme()} />
-            </View>
-            <TouchableOpacity activeOpacity={0.7} onPress={() => toggleTheme()}>
-              <View style={styles().notificationChekboxContainer}>
-                <TextDefault
-                  numberOfLines={1}
-                  textColor={currentTheme.darkBgFont}
-                  style={alignment.MLsmall}
-                >
-                  {' '}
-                  {t('turnOnDarkTheme')}{' '}
-                </TextDefault>
-              </View>
-            </TouchableOpacity>
-          </View>
         </View>
         <View style={styles().versionContainer}>
           <TextDefault textColor={currentTheme.statusSecondColor}>

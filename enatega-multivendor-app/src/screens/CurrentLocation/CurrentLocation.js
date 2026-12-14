@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { View, TouchableOpacity, Platform, StatusBar, ActivityIndicator, Linking } from 'react-native'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
+import { View, TouchableOpacity, ActivityIndicator, Linking } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { useLocation } from '../../ui/hooks'
@@ -20,6 +20,7 @@ import ForceUpdate from '../../components/Update/ForceUpdate'
 import { checkLocationInCities } from '../../utils/locationUtil'
 import useNetworkStatus from '../../utils/useNetworkStatus'
 import ErrorView from '../../components/ErrorView/ErrorView'
+import { setStatusBarBackground, setStatusBarStyle, statusBarStyleForTheme } from '../../utils/statusBar'
 
 // Krok 2 — Wybór adresu.
 // Clean, friendly address screen with two ways to set a delivery address:
@@ -32,7 +33,7 @@ export default function CurrentLocation() {
   const navigation = useNavigation()
   const themeContext = useContext(ThemeContext)
   const currentTheme = {
-    isRTL: i18n.dir() === 'rtl',
+    isRTL: typeof i18n.dir === 'function' ? i18n.dir() === 'rtl' : false,
     ...theme[themeContext.ThemeValue]
   }
   const { getCurrentLocation } = useLocation()
@@ -51,12 +52,12 @@ export default function CurrentLocation() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useFocusEffect(() => {
-    if (Platform.OS === 'android') {
-      StatusBar.setBackgroundColor(currentTheme.themeBackground)
-    }
-    StatusBar.setBarStyle(themeContext.ThemeValue === 'Dark' ? 'light-content' : 'dark-content')
-  })
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarBackground(currentTheme.themeBackground)
+      setStatusBarStyle(statusBarStyleForTheme(themeContext.ThemeValue))
+    }, [currentTheme.themeBackground, themeContext.ThemeValue])
+  )
 
   const filterCities = () => cities?.filter((city) => !isNaN(city.latitude) && !isNaN(city.longitude)) || []
 
@@ -105,14 +106,17 @@ export default function CurrentLocation() {
 
       setTimeout(() => {
         setIsCheckingZone(false)
-        // Reset so Android back doesn't return to the previous empty-state screen.
-        if (navigation.canGoBack()) {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Main' }]
-          })
-        } else {
-          navigation.navigate('Main')
+        try {
+          if (typeof navigation.canGoBack === 'function' && navigation.canGoBack()) {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'Main' }]
+            })
+          } else if (typeof navigation.navigate === 'function') {
+            navigation.navigate('Main')
+          }
+        } catch (navError) {
+          console.log('navigate Main failed', navError)
         }
       }, 100)
     } catch (error) {

@@ -1,5 +1,11 @@
 import React, { useState, useRef, useContext, useEffect, useMemo } from 'react'
-import { View, TouchableOpacity, Pressable, KeyboardAvoidingView, Platform, StatusBar, Modal, ScrollView, AppState, Linking, Switch, ActivityIndicator } from 'react-native'
+import { View, TouchableOpacity, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, StatusBar, Modal, ScrollView, AppState, Linking, Switch, ActivityIndicator } from 'react-native'
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming
+} from 'react-native-reanimated'
 import { useMutation } from '@apollo/client'
 import gql from 'graphql-tag'
 import { scale } from '../../utils/scaling'
@@ -13,6 +19,7 @@ import { FlashMessage } from '../../ui/FlashMessage/FlashMessage'
 import TextDefault from '../../components/Text/TextDefault/TextDefault'
 import { alignment } from '../../utils/alignment'
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import analytics from '../../utils/analytics'
 import { Feather, MaterialIcons, EvilIcons } from '@expo/vector-icons'
 import { HeaderBackButton } from '@react-navigation/elements'
@@ -58,6 +65,7 @@ function Account(props) {
   const route = useRoute()
   const { params } = route
   const { t, i18n } = useTranslation()
+  const insets = useSafeAreaInsets()
   const [toggleView, setToggleView] = useState(true)
   const [showPass, setShowPass] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
@@ -96,6 +104,7 @@ function Account(props) {
   const { profile, loadingProfile, errorProfile } = useContext(UserContext)
   const termsUrl = 'https://jedzto.com/regulamin'
   const privacyUrl = 'https://jedzto.com/polityka-prywatnosci'
+  const alcoholTermsUrl = 'https://jedzto.com/regulamin-alkohol'
   const [mutate, { loading }] = useMutation(UPDATE_NOTIFICATION_TOKEN, {
     onCompleted,
     onError
@@ -103,6 +112,7 @@ function Account(props) {
 
   const currentTheme = {
     isRTL: i18n.dir() === 'rtl',
+    ThemeValue: themeContext.ThemeValue,
     ...theme[themeContext.ThemeValue]
   }
   const resolvedProfile = useMemo(() => {
@@ -119,6 +129,26 @@ function Account(props) {
     onCompleted: onCompletedDeactivate,
     onError: onErrorDeactivate
   })
+  const sheetTranslate = useSharedValue(480)
+  const overlayOpacity = useSharedValue(0)
+
+  useEffect(() => {
+    if (!deleteModalVisible) return
+    sheetTranslate.value = 480
+    overlayOpacity.value = 0
+    overlayOpacity.value = withTiming(1, { duration: 200 })
+    sheetTranslate.value = withTiming(0, {
+      duration: 320,
+      easing: Easing.out(Easing.cubic)
+    })
+  }, [deleteModalVisible])
+
+  const overlayStyle = useAnimatedStyle(() => ({
+    opacity: overlayOpacity.value
+  }))
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: sheetTranslate.value }]
+  }))
   useEffect(() => {
     if (Platform.OS === 'android') {
       StatusBar.setBackgroundColor(currentTheme.menuBar)
@@ -445,34 +475,57 @@ function Account(props) {
 
   if (!connect) return <ErrorView refetchFunctions={[]} />
 
+  const closeDeleteSheet = () => {
+    if (deactivateLoading) return
+    overlayOpacity.value = withTiming(0, { duration: 180 })
+    sheetTranslate.value = withTiming(480, {
+      duration: 260,
+      easing: Easing.in(Easing.cubic)
+    })
+    setTimeout(() => setDeleteModalVisible(false), 270)
+  }
+
   const deleteModal = (
     <Modal
       transparent
-      animationType='slide'
+      animationType='none'
       visible={deleteModalVisible}
-      onRequestClose={() => {
-        if (!deactivateLoading) setDeleteModalVisible(false)
-      }}
+      onRequestClose={closeDeleteSheet}
     >
       <View style={styles(currentTheme).centeredView}>
-        <Pressable
-          style={{ flex: 1 }}
-          onPress={() => !deactivateLoading && setDeleteModalVisible(false)}
+        <Animated.View
+          pointerEvents='none'
+          style={[styles(currentTheme).modalBackdrop, overlayStyle]}
         />
-        <View style={styles(currentTheme).modalView}>
+        <TouchableWithoutFeedback onPress={closeDeleteSheet}>
+          <View collapsable={false} style={styles(currentTheme).modalDismissHit} />
+        </TouchableWithoutFeedback>
+        <Animated.View
+          pointerEvents='auto'
+          style={[
+            styles(currentTheme).modalView,
+            { paddingBottom: Math.max(insets.bottom, scale(16)) + scale(8) },
+            sheetStyle
+          ]}
+        >
+          <View style={styles(currentTheme).modalHandle} />
+          <View style={styles(currentTheme).modalIconWrap}>
+            <Feather name='trash-2' size={scale(22)} color='#DC2626' />
+          </View>
           <TextDefault
             bolder
-            H3
+            H4
+            center
             textColor={currentTheme.fontMainColor}
             style={styles(currentTheme).modalTitle}
-            isRTL
           >
             {t('DeleteConfirmation')}
           </TextDefault>
           <TextDefault
-            textColor={currentTheme.fontMainColor}
+            small
+            center
+            textColor={currentTheme.fontFifthColor || currentTheme.gray500 || '#8E8E93'}
             style={styles(currentTheme).modalBody}
-            isRTL
           >
             {t('permanentDeleteMessage')}
           </TextDefault>
@@ -489,22 +542,22 @@ function Account(props) {
               {deactivateLoading ? (
                 <Spinner backColor='transparent' spinnerColor='#FFFFFF' size='small' />
               ) : (
-                <TextDefault bolder H4 textColor='#FFFFFF'>
+                <TextDefault bolder H5 textColor='#FFFFFF'>
                   {t('yesSure')}
                 </TextDefault>
               )}
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles(currentTheme).btn, styles(currentTheme).btnCancel]}
-              onPress={() => setDeleteModalVisible(false)}
+              onPress={closeDeleteSheet}
               disabled={deactivateLoading}
             >
-              <TextDefault bolder H4 textColor={currentTheme.linkColor || '#00A8FF'}>
+              <TextDefault bolder H5 textColor={currentTheme.fontMainColor}>
                 {t('Cancel')}
               </TextDefault>
             </TouchableOpacity>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   )
@@ -513,29 +566,33 @@ function Account(props) {
     const isDark = themeContext.ThemeValue === 'Dark'
     const muted = isDark ? '#8E8E93' : '#6B7280'
     const accent = currentTheme.linkColor || '#00A8FF'
-    const InfoRow = ({ label, value }) => (
-      <View style={styles(currentTheme).hubRow}>
-        <TextDefault small textColor={muted} isRTL>
-          {label}
-        </TextDefault>
-        <TextDefault H5 bolder textColor={currentTheme.fontMainColor} isRTL>
-          {value || '—'}
-        </TextDefault>
-      </View>
-    )
-    const LinkRow = ({ label, onPress, isLast }) => (
+    const displayName = resolvedProfile?.name?.trim() || ''
+    const initials = displayName
+      ? displayName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase()
+      : 'JT'
+    const LinkRow = ({ icon, label, onPress, isLast }) => (
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={onPress}
         style={[styles(currentTheme).hubLinkRow, !isLast && styles(currentTheme).hubRowDivider]}
       >
-        <TextDefault H5 bolder textColor={currentTheme.fontMainColor} isRTL>
-          {label}
-        </TextDefault>
-        <EvilIcons
+        <View style={styles(currentTheme).hubLinkLeft}>
+          <View style={styles(currentTheme).hubIconWrap}>
+            <Feather name={icon} size={scale(15)} color={accent} />
+          </View>
+          <TextDefault H5 bolder textColor={currentTheme.fontMainColor} isRTL>
+            {label}
+          </TextDefault>
+        </View>
+        <Feather
           name={currentTheme.isRTL ? 'chevron-left' : 'chevron-right'}
-          size={scale(28)}
-          color={accent}
+          size={scale(16)}
+          color={muted}
         />
       </TouchableOpacity>
     )
@@ -547,42 +604,77 @@ function Account(props) {
           contentContainerStyle={styles(currentTheme).hubContent}
           showsVerticalScrollIndicator={false}
         >
-          {showSavedPersonal ? (
-            <View style={styles(currentTheme).hubCard}>
-              <InfoRow label={t('fullName')} value={resolvedProfile?.name} />
-              <View style={styles(currentTheme).hubRowDivider} />
-              <InfoRow label={t('phoneNumber')} value={resolvedProfile?.phone} />
-            </View>
-          ) : (
-            <View style={styles(currentTheme).hubCard}>
-              <View style={styles(currentTheme).hubRow}>
-                <TextDefault H5 bolder textColor={currentTheme.fontMainColor} isRTL>
-                  {t('guestSessionNoSave')}
+          <View style={styles(currentTheme).hubProfileCard}>
+            <View style={styles(currentTheme).hubAvatar}>
+              {showSavedPersonal && displayName ? (
+                <TextDefault bolder H5 textColor='#FFFFFF'>
+                  {initials}
                 </TextDefault>
-                <TextDefault small textColor={muted} style={{ marginTop: scale(6) }} isRTL>
-                  {t('guestSessionNoSaveHint')}
-                </TextDefault>
-              </View>
+              ) : (
+                <Feather name='user' size={scale(20)} color='#FFFFFF' />
+              )}
             </View>
-          )}
+            <View style={styles(currentTheme).hubProfileText}>
+              {showSavedPersonal ? (
+                <>
+                  <TextDefault H4 bolder textColor={currentTheme.fontMainColor} isRTL>
+                    {displayName || '—'}
+                  </TextDefault>
+                  {!!resolvedProfile?.phone && (
+                    <TextDefault small textColor={muted} style={styles(currentTheme).hubProfileMeta} isRTL>
+                      {resolvedProfile.phone}
+                    </TextDefault>
+                  )}
+                </>
+              ) : (
+                <>
+                  <TextDefault H5 bolder textColor={currentTheme.fontMainColor} isRTL>
+                    {t('guestSessionNoSave')}
+                  </TextDefault>
+                  <TextDefault small textColor={muted} style={styles(currentTheme).hubProfileMeta} isRTL>
+                    {t('guestSessionNoSaveHint')}
+                  </TextDefault>
+                </>
+              )}
+            </View>
+          </View>
 
+          <TextDefault small bolder textColor={muted} style={styles(currentTheme).hubSectionLabel} isRTL>
+            {t('legal')}
+          </TextDefault>
           <View style={styles(currentTheme).hubCard}>
-            <LinkRow label={t('serviceTerms')} onPress={() => Linking.openURL(termsUrl)} />
+            <LinkRow icon='file-text' label={t('serviceTerms')} onPress={() => Linking.openURL(termsUrl)} />
             <LinkRow
+              icon='shield'
               label={t('privacyPolicy')}
               onPress={() => Linking.openURL(privacyUrl)}
+            />
+            <LinkRow
+              icon='alert-circle'
+              label={t('alcoholTerms')}
+              onPress={() => Linking.openURL(alcoholTermsUrl)}
               isLast
             />
           </View>
 
           <TouchableOpacity
-            activeOpacity={0.85}
+            activeOpacity={0.75}
             style={styles(currentTheme).hubDeleteBtn}
             onPress={() => setDeleteModalVisible(true)}
           >
-            <TextDefault bolder H5 textColor='#FFFFFF'>
-              {t('deleteMyData')}
-            </TextDefault>
+            <View style={styles(currentTheme).hubDeleteIconWrap}>
+              <Feather name='trash-2' size={scale(15)} color={currentTheme.red600 || '#DC2626'} />
+            </View>
+            <View style={styles(currentTheme).hubDeleteText}>
+              <TextDefault H5 bolder textColor={currentTheme.red600 || '#DC2626'} isRTL>
+                {t('deleteMyData')}
+              </TextDefault>
+            </View>
+            <Feather
+              name={currentTheme.isRTL ? 'chevron-left' : 'chevron-right'}
+              size={scale(16)}
+              color={currentTheme.red600 || '#DC2626'}
+            />
           </TouchableOpacity>
         </ScrollView>
         {deleteModal}
@@ -757,6 +849,16 @@ function Account(props) {
                     status='null'
                     onPress={() => {
                       Linking.openURL(privacyUrl)
+                    }}
+                  />
+                  <View style={styles(currentTheme).line} />
+
+                  <ButtonContainer
+                    title={t('alcoholTerms')}
+                    detail={''}
+                    status='null'
+                    onPress={() => {
+                      Linking.openURL(alcoholTermsUrl)
                     }}
                   />
                 </View>

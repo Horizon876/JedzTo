@@ -8,80 +8,182 @@ import Animated, {
   withSequence,
   withTiming
 } from 'react-native-reanimated'
+import Svg, { Circle, Path, Rect } from 'react-native-svg'
 import { fontStyles } from '../../utils/fontStyles'
 import { JEDZ_COLOR, TO_COLOR } from '../Logo/Logo'
 
-const ENTRANCE_DELAY = 80
-const ENTRANCE_DURATION = 520
-const UNDERLINE_DELAY = ENTRANCE_DELAY + 360
-const UNDERLINE_DURATION = 340
-const HOLD_DURATION = 700
-const TOTAL_DURATION = UNDERLINE_DELAY + UNDERLINE_DURATION + HOLD_DURATION
+const BAG = JEDZ_COLOR
+const PIN = TO_COLOR
+const CUTLERY = '#FFFFFF'
 
-/**
- * Opening animation shown while the app boots: a soft brand-colored glow
- * pulses in behind the wordmark, "JedzTo" eases in with a gentle overshoot
- * (fade + scale + inward slide of the two halves), then a two-tone accent
- * underline draws in from the center before the whole splash hands off to
- * the parent fade-out.
- */
+const ICON = 168
+const ENTRANCE = 120
+const BAG_MS = 640
+const UTENSIL_MS = 560
+const PIN_MS = 520
+const MARK_DELAY = ENTRANCE + 900
+const MARK_MS = 560
+const HOLD_MS = 1100
+const TOTAL_MS = MARK_DELAY + MARK_MS + HOLD_MS
+
+function BagSvg() {
+  return (
+    <Svg width={ICON} height={ICON} viewBox='0 0 168 168'>
+      <Path
+        d='M56 58 C56 38 70 28 84 28 C98 28 112 38 112 58'
+        stroke={BAG}
+        strokeWidth={14}
+        strokeLinecap='round'
+        fill='none'
+      />
+      <Rect x={34} y={54} width={100} height={92} rx={26} fill={BAG} />
+    </Svg>
+  )
+}
+
+function ForkSvg() {
+  return (
+    <Svg width={36} height={72} viewBox='0 0 36 72'>
+      <Path
+        d='M10 6 V26 M18 6 V26 M26 6 V26 M10 26 H26 M18 26 V64'
+        stroke={CUTLERY}
+        strokeWidth={4.5}
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        fill='none'
+      />
+    </Svg>
+  )
+}
+
+function KnifeSvg() {
+  return (
+    <Svg width={28} height={72} viewBox='0 0 28 72'>
+      <Path
+        d='M14 8 C20 18 22 32 16 40 L14 64'
+        stroke={CUTLERY}
+        strokeWidth={5}
+        strokeLinecap='round'
+        fill='none'
+      />
+      <Path
+        d='M14 8 C8 20 10 34 14 40'
+        stroke={CUTLERY}
+        strokeWidth={3.5}
+        strokeLinecap='round'
+        fill='none'
+      />
+    </Svg>
+  )
+}
+
+function PinSvg() {
+  return (
+    <Svg width={44} height={56} viewBox='0 0 44 56'>
+      <Circle cx={22} cy={18} r={14} fill={PIN} />
+      <Circle cx={22} cy={18} r={5.5} fill='#0B1B14' />
+      <Path d='M10 26 L22 52 L34 26 Z' fill={PIN} />
+    </Svg>
+  )
+}
+
 export default function AnimatedLogo({ onLoaded, onFinish }) {
-  const glowOpacity = useSharedValue(0)
-  const glowScale = useSharedValue(0.7)
-  const opacity = useSharedValue(0)
-  const scale = useSharedValue(0.82)
-  const jedzX = useSharedValue(-16)
-  const toX = useSharedValue(16)
+  const bagOpacity = useSharedValue(0)
+  const bagScale = useSharedValue(0.55)
+  const bagY = useSharedValue(28)
+
+  const forkX = useSharedValue(-22)
+  const forkOpacity = useSharedValue(0)
+  const knifeX = useSharedValue(22)
+  const knifeOpacity = useSharedValue(0)
+
+  const pinY = useSharedValue(-36)
+  const pinOpacity = useSharedValue(0)
+  const pinScale = useSharedValue(0.7)
+
+  const markOpacity = useSharedValue(0)
+  const markY = useSharedValue(14)
   const underlineScale = useSharedValue(0)
   const underlineOpacity = useSharedValue(0)
 
   useEffect(() => {
     onLoaded?.()
 
-    glowOpacity.value = withDelay(
-      ENTRANCE_DELAY,
+    bagOpacity.value = withDelay(ENTRANCE, withTiming(1, { duration: 280, easing: Easing.out(Easing.quad) }))
+    bagScale.value = withDelay(
+      ENTRANCE,
+      withTiming(1, { duration: BAG_MS, easing: Easing.out(Easing.back(1.5)) })
+    )
+    bagY.value = withDelay(
+      ENTRANCE,
+      withTiming(0, { duration: BAG_MS, easing: Easing.out(Easing.back(1.2)) })
+    )
+
+    const utensilDelay = ENTRANCE + 360
+    forkOpacity.value = withDelay(utensilDelay, withTiming(1, { duration: 180 }))
+    forkX.value = withDelay(
+      utensilDelay,
+      withTiming(0, { duration: UTENSIL_MS, easing: Easing.out(Easing.back(1.35)) })
+    )
+    knifeOpacity.value = withDelay(utensilDelay + 50, withTiming(1, { duration: 180 }))
+    knifeX.value = withDelay(
+      utensilDelay + 50,
+      withTiming(0, { duration: UTENSIL_MS, easing: Easing.out(Easing.back(1.35)) })
+    )
+
+    const pinDelay = ENTRANCE + 620
+    pinOpacity.value = withDelay(pinDelay, withTiming(1, { duration: 160 }))
+    pinY.value = withDelay(
+      pinDelay,
+      withTiming(0, { duration: PIN_MS, easing: Easing.out(Easing.bounce) })
+    )
+    pinScale.value = withDelay(
+      pinDelay,
       withSequence(
-        withTiming(0.32, { duration: ENTRANCE_DURATION, easing: Easing.out(Easing.quad) }),
-        withTiming(0.16, { duration: HOLD_DURATION, easing: Easing.inOut(Easing.quad) })
+        withTiming(1.08, { duration: PIN_MS * 0.7, easing: Easing.out(Easing.quad) }),
+        withTiming(1, { duration: 160, easing: Easing.inOut(Easing.quad) })
       )
     )
-    glowScale.value = withDelay(
-      ENTRANCE_DELAY,
-      withTiming(1.15, { duration: ENTRANCE_DURATION + HOLD_DURATION, easing: Easing.out(Easing.quad) })
+
+    markOpacity.value = withDelay(MARK_DELAY, withTiming(1, { duration: MARK_MS, easing: Easing.out(Easing.cubic) }))
+    markY.value = withDelay(MARK_DELAY, withTiming(0, { duration: MARK_MS, easing: Easing.out(Easing.back(1.2)) }))
+    underlineOpacity.value = withDelay(MARK_DELAY + 240, withTiming(1, { duration: 360 }))
+    underlineScale.value = withDelay(
+      MARK_DELAY + 240,
+      withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) })
     )
-
-    opacity.value = withDelay(ENTRANCE_DELAY, withTiming(1, { duration: ENTRANCE_DURATION, easing: Easing.out(Easing.cubic) }))
-    scale.value = withDelay(ENTRANCE_DELAY, withTiming(1, { duration: ENTRANCE_DURATION, easing: Easing.out(Easing.back(1.6)) }))
-    jedzX.value = withDelay(ENTRANCE_DELAY, withTiming(0, { duration: ENTRANCE_DURATION, easing: Easing.out(Easing.back(1.3)) }))
-    toX.value = withDelay(ENTRANCE_DELAY, withTiming(0, { duration: ENTRANCE_DURATION, easing: Easing.out(Easing.back(1.3)) }))
-
-    underlineOpacity.value = withDelay(UNDERLINE_DELAY, withTiming(1, { duration: UNDERLINE_DURATION, easing: Easing.out(Easing.quad) }))
-    underlineScale.value = withDelay(UNDERLINE_DELAY, withTiming(1, { duration: UNDERLINE_DURATION, easing: Easing.out(Easing.cubic) }))
 
     const timeout = setTimeout(() => {
       onFinish?.()
-    }, TOTAL_DURATION)
+    }, TOTAL_MS)
 
     return () => clearTimeout(timeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const glowStyle = useAnimatedStyle(() => ({
-    opacity: glowOpacity.value,
-    transform: [{ scale: glowScale.value }]
+  const bagStyle = useAnimatedStyle(() => ({
+    opacity: bagOpacity.value,
+    transform: [{ translateY: bagY.value }, { scale: bagScale.value }]
+  }))
+
+  const forkStyle = useAnimatedStyle(() => ({
+    opacity: forkOpacity.value,
+    transform: [{ translateX: forkX.value }]
+  }))
+
+  const knifeStyle = useAnimatedStyle(() => ({
+    opacity: knifeOpacity.value,
+    transform: [{ translateX: knifeX.value }]
+  }))
+
+  const pinStyle = useAnimatedStyle(() => ({
+    opacity: pinOpacity.value,
+    transform: [{ translateY: pinY.value }, { scale: pinScale.value }]
   }))
 
   const markStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ scale: scale.value }]
-  }))
-
-  const jedzStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: jedzX.value }]
-  }))
-
-  const toStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: toX.value }]
+    opacity: markOpacity.value,
+    transform: [{ translateY: markY.value }]
   }))
 
   const underlineStyle = useAnimatedStyle(() => ({
@@ -91,10 +193,24 @@ export default function AnimatedLogo({ onLoaded, onFinish }) {
 
   return (
     <View style={styles.container}>
-      <Animated.View style={[styles.glow, glowStyle]} />
+      <View style={styles.iconStage}>
+        <Animated.View style={[styles.bagWrap, bagStyle]}>
+          <BagSvg />
+        </Animated.View>
+        <Animated.View style={[styles.forkWrap, forkStyle]}>
+          <ForkSvg />
+        </Animated.View>
+        <Animated.View style={[styles.knifeWrap, knifeStyle]}>
+          <KnifeSvg />
+        </Animated.View>
+        <Animated.View style={[styles.pinWrap, pinStyle]}>
+          <PinSvg />
+        </Animated.View>
+      </View>
+
       <Animated.View style={[styles.row, markStyle]}>
-        <Animated.Text style={[styles.text, styles.jedz, jedzStyle]}>Jedz</Animated.Text>
-        <Animated.Text style={[styles.text, styles.to, toStyle]}>To</Animated.Text>
+        <Animated.Text style={[styles.text, styles.jedz]}>Jedz</Animated.Text>
+        <Animated.Text style={[styles.text, styles.to]}>To</Animated.Text>
       </Animated.View>
       <Animated.View style={[styles.underlineRow, underlineStyle]}>
         <View style={[styles.underlineSegment, styles.underlineJedz]} />
@@ -113,21 +229,38 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     paddingHorizontal: 24
   },
-  glow: {
+  iconStage: {
+    width: ICON,
+    height: ICON,
+    marginBottom: 18
+  },
+  bagWrap: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  forkWrap: {
     position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: JEDZ_COLOR
+    left: 52,
+    top: 70
+  },
+  knifeWrap: {
+    position: 'absolute',
+    left: 92,
+    top: 70
+  },
+  pinWrap: {
+    position: 'absolute',
+    right: 14,
+    top: 42
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'visible'
+    justifyContent: 'center'
   },
   text: {
-    fontSize: 48,
+    fontSize: 42,
     fontFamily: fontStyles.MuseoSans700,
     letterSpacing: 0.5
   },
@@ -139,7 +272,7 @@ const styles = StyleSheet.create({
   },
   underlineRow: {
     flexDirection: 'row',
-    marginTop: 14,
+    marginTop: 12,
     height: 4,
     width: 72,
     borderRadius: 2,

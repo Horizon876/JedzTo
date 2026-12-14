@@ -4,7 +4,8 @@
   "rewrites": [
     { "source": "/polityka-prywatności", "destination": "/polityka-prywatnosci" },
     { "source": "/polityka-prywatnosci/", "destination": "/polityka-prywatnosci" },
-    { "source": "/regulamin/", "destination": "/regulamin" }
+    { "source": "/regulamin/", "destination": "/regulamin" },
+    { "source": "/regulamin-alkohol/", "destination": "/regulamin-alkohol" }
   ],
   "headers": [
     {

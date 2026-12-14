@@ -9,7 +9,7 @@ import * as Notifications from 'expo-notifications'
 import * as Updates from 'expo-updates'
 import Constants from 'expo-constants'
 import React, { useEffect, useMemo, useReducer, useState } from 'react'
-import { ActivityIndicator, AppState, BackHandler, Platform, StatusBar, StyleSheet, View, useColorScheme } from 'react-native'
+import { ActivityIndicator, AppState, BackHandler, Platform, StatusBar, StyleSheet, View } from 'react-native'
 import { resolveThemeValue } from './src/ui/hooks/useTheme'
 import { THEME_PREFERENCE_KEY } from './src/ui/ThemeReducer/ThemeReducer'
 import { statusBarStyleForTheme } from './src/utils/statusBar'
@@ -95,25 +95,12 @@ export default function App() {
   // expo-keep-awake is a no-op on web; safe to call unconditionally.
   useKeepAwake()
 
-  // Default: follow system appearance (light/dark). Settings can force Pink/Dark.
-  const systemTheme = useColorScheme()
-  const [themePreference, themeSetter] = useReducer(ThemeReducer, 'System')
-  const theme = resolveThemeValue(themePreference, systemTheme)
+  const [themePreference, themeSetter] = useReducer(ThemeReducer, 'Dark')
+  const theme = resolveThemeValue(themePreference, 'dark')
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_PREFERENCE_KEY)
-      .then((stored) => {
-        if (stored === 'System' || stored === 'Pink' || stored === 'Dark') {
-          themeSetter({ type: stored })
-          return
-        }
-        // Legacy key wrote Pink/Dark on every launch — prefer system going forward.
-        themeSetter({ type: 'System' })
-        AsyncStorage.setItem(THEME_PREFERENCE_KEY, 'System')
-      })
-      .catch((error) => {
-        console.log('Theme Error : ', error.message)
-      })
+    themeSetter({ type: 'Dark' })
+    AsyncStorage.setItem(THEME_PREFERENCE_KEY, 'Dark').catch(() => {})
   }, [])
 
   // For Fonts, etc

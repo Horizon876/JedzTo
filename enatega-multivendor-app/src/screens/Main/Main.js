@@ -1,6 +1,6 @@
 /* eslint-disable react/display-name */
 import React, { useRef, useContext, useLayoutEffect, useState, useEffect, useCallback, useMemo } from 'react'
-import { View, TouchableOpacity, StatusBar, Platform, ScrollView, RefreshControl } from 'react-native'
+import { View, TouchableOpacity, Platform, ScrollView, RefreshControl } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AntDesign, SimpleLineIcons } from '@expo/vector-icons'
 import { useMutation, useQuery, gql } from '@apollo/client'
@@ -28,7 +28,12 @@ import Spinner from '../../components/Spinner/Spinner'
 import CustomApartmentIcon from '../../assets/SVG/imageComponents/CustomApartmentIcon'
 import MainModalize from '../../components/Main/Modalize/MainModalize'
 import { getErrorMessage, isOpen, sortRestaurantsByOpenStatus } from '../../utils/customFunctions'
-import { statusBarStyleForTheme } from '../../utils/statusBar'
+import {
+  statusBarStyleForTheme,
+  setStatusBarBackground,
+  setStatusBarStyle,
+  setStatusBarTranslucent
+} from '../../utils/statusBar'
 import useGeocoding from '../../ui/hooks/useGeocoding'
 import ForceUpdate from '../../components/Update/ForceUpdate'
 
@@ -192,17 +197,17 @@ function Main(props) {
     useCallback(() => {
       // Edge-to-edge: content draws behind the status bar; DiscoveryHero pads
       // with safe-area insets so address/search never collide with the clock.
-      StatusBar.setBarStyle(statusBarStyleForTheme(themeContext.ThemeValue))
+      setStatusBarStyle(statusBarStyleForTheme(themeContext.ThemeValue))
       if (Platform.OS === 'android') {
-        StatusBar.setTranslucent(true)
-        StatusBar.setBackgroundColor('transparent')
+        setStatusBarTranslucent(true)
+        setStatusBarBackground('transparent')
       }
       return () => {
         if (Platform.OS === 'android') {
-          StatusBar.setTranslucent(false)
-          StatusBar.setBackgroundColor(currentTheme.menuBar)
+          setStatusBarTranslucent(false)
+          setStatusBarBackground(currentTheme.menuBar)
         }
-        StatusBar.setBarStyle(statusBarStyleForTheme(themeContext.ThemeValue))
+        setStatusBarStyle(statusBarStyleForTheme(themeContext.ThemeValue))
       }
     }, [currentTheme.menuBar, themeContext.ThemeValue])
   )

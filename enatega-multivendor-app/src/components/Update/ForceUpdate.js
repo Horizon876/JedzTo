@@ -79,7 +79,7 @@ const ForceUpdate = () => {
       let storeUrl =
         Platform.OS === 'ios'
           ? 'https://apps.apple.com/app/id1526488093'
-          : 'https://play.google.com/store/apps/details?id=com.enatega.multivendor'
+          : 'https://play.google.com/store/apps/details?id=com.jedzto.app'
 
       await Linking.openURL(storeUrl)
     } catch (err) {
