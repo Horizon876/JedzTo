@@ -538,6 +538,8 @@
   "Select Sub-Category": "Select Sub-Category",
   "Add Sub-Category": "Add Sub-Category",
   "Upload Image": "Upload Image",
+  "Adult only 18+": "Adult only (18+)",
+  "Adult only 18+ hint": "Mark this if the product is restricted to adults.",
   "Ingredients": "Ingredients",
   "Ingredients hint": "Type an ingredient and press Enter. Customers can uncheck ingredients when ordering.",
   "Ingredients placeholder": "e.g. Sauce, Mozzarella, Basil",

@@ -65,6 +65,7 @@ export interface IFoodGridItem {
   image: string;
   variations?: IVariation[];
   isOutOfStock: boolean;
+  is18Plus?: boolean;
   subCategory?: IDropdownSelectItem | null;
 }
 
@@ -88,6 +89,7 @@ export interface IFood {
   isActive: boolean;
   __typename: string;
   isOutOfStock: boolean;
+  is18Plus?: boolean;
   ingredients: string[];
 }
 
@@ -102,6 +104,7 @@ export interface IFoodNew {
   isActive: boolean;
   __typename: string;
   isOutOfStock: boolean;
+  is18Plus?: boolean;
   ingredients: string[];
 }
 

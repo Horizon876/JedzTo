@@ -31,6 +31,7 @@ import CustomDropdownComponent from '@/lib/ui/useable-components/custom-dropdown
 import CustomNumberField from '@/lib/ui/useable-components/number-input-field'
 import CustomUploadImageComponent from '@/lib/ui/useable-components/upload/upload-image'
 import CustomButton from '@/lib/ui/useable-components/button'
+import CustomInputSwitch from '@/lib/ui/useable-components/custom-input-switch'
 
 type SimpleFoodValues = {
   title: string
@@ -39,6 +40,7 @@ type SimpleFoodValues = {
   category: { label: string; code: string } | null
   image: string
   ingredients: string[]
+  is18Plus: boolean
 }
 
 const schema = Yup.object({
@@ -92,6 +94,7 @@ export default function FoodForm({
     ingredients: Array.isArray(food?.ingredients)
       ? food.ingredients.filter(Boolean)
       : [],
+    is18Plus: Boolean(food?.is18Plus),
   }
 
   const [createFood, { loading: creating }] = useMutation(CREATE_FOOD, {
@@ -147,6 +150,7 @@ export default function FoodForm({
               image: values.image || '',
               isActive: true,
               isOutOfStock: Boolean(food?.isOutOfStock),
+              is18Plus: Boolean(values.is18Plus),
               ingredients: (values.ingredients || [])
                 .map((x) => String(x || '').trim())
                 .filter(Boolean),
@@ -254,6 +258,21 @@ export default function FoodForm({
                       'w-full border border-[var(--panel-border)] bg-white',
                   },
                 }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between rounded-lg border border-[var(--panel-border)] px-3 py-2">
+              <div>
+                <p className="m-0 text-sm font-medium text-[var(--panel-text)]">
+                  {t('Adult only 18+')}
+                </p>
+                <p className="mb-0 mt-1 text-xs text-[var(--panel-muted)]">
+                  {t('Adult only 18+ hint')}
+                </p>
+              </div>
+              <CustomInputSwitch
+                isActive={values.is18Plus}
+                onChange={() => setFieldValue('is18Plus', !values.is18Plus)}
               />
             </div>
 

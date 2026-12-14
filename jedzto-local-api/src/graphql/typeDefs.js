@@ -110,6 +110,7 @@ export const typeDefs = `#graphql
     price: Float
     subCategory: String
     isOutOfStock: Boolean
+    is18Plus: Boolean
     isActive: Boolean
     ingredients: [String!]
     createdAt: String
@@ -1084,6 +1085,7 @@ export const typeDefs = `#graphql
     description: String
     image: String
     isOutOfStock: Boolean
+    is18Plus: Boolean
     isActive: Boolean
     ingredients: [String!]
     variations: [VariationInput!]

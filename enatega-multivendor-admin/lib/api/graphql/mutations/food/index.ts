@@ -23,6 +23,7 @@ export const CREATE_FOOD = gql`
           }
           image
           isActive
+          is18Plus
         }
         createdAt
         updatedAt
@@ -54,6 +55,7 @@ export const EDIT_FOOD = gql`
           }
           image
           isActive
+          is18Plus
         }
         createdAt
         updatedAt

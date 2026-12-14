@@ -31,6 +31,7 @@ const foodSchema = new mongoose.Schema(
     price: { type: Number, default: 0 },
     subCategory: { type: String, default: null },
     isOutOfStock: { type: Boolean, default: false },
+    is18Plus: { type: Boolean, default: false },
     isActive: { type: Boolean, default: true },
     ingredients: { type: [String], default: [] },
     variations: { type: [variationSchema], default: [] }

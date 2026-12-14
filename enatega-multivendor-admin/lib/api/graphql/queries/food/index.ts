@@ -12,6 +12,7 @@ export const GET_FOODS_BY_RESTAURANT_ID = gql`
           title
           description
           isOutOfStock
+          is18Plus
           subCategory
           variations {
             _id

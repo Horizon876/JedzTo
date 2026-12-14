@@ -97,6 +97,7 @@ export default function FoodsMain() {
           image: fd.image,
           isActive: fd.isActive,
           isOutOfStock: fd.isOutOfStock,
+          is18Plus: Boolean(fd.is18Plus),
           subCategory: { code: fd.subCategory || '', label: '' },
           category: { code: ctg._id, label: ctg.title },
           title: fd.title,

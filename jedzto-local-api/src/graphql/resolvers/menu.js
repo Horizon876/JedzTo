@@ -97,6 +97,7 @@ export const menuMutations = {
       image: foodInput.image || '',
       subCategory: foodInput.subCategory || null,
       isOutOfStock: Boolean(foodInput.isOutOfStock),
+      is18Plus: Boolean(foodInput.is18Plus),
       isActive: foodInput.isActive !== false,
       ingredients: Array.isArray(foodInput.ingredients)
         ? foodInput.ingredients.filter(Boolean)
@@ -131,6 +132,7 @@ export const menuMutations = {
     if (foodInput.image != null) existing.image = foodInput.image
     if (foodInput.subCategory != null) existing.subCategory = foodInput.subCategory
     if (foodInput.isOutOfStock != null) existing.isOutOfStock = foodInput.isOutOfStock
+    if (foodInput.is18Plus != null) existing.is18Plus = foodInput.is18Plus
     if (foodInput.isActive != null) existing.isActive = foodInput.isActive
     if (foodInput.ingredients != null) {
       existing.ingredients = Array.isArray(foodInput.ingredients)

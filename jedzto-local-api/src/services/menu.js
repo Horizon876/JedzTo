@@ -11,6 +11,7 @@ export const mapFood = (f) => ({
   price: f.price,
   subCategory: f.subCategory,
   isOutOfStock: f.isOutOfStock,
+  is18Plus: Boolean(f.is18Plus),
   isActive: f.isActive,
   ingredients: Array.isArray(f.ingredients) ? f.ingredients.filter(Boolean) : [],
   restaurantId: id(f.restaurantId) || String(f.restaurantId),
@@ -51,6 +52,28 @@ export async function liveCategories(restaurantId) {
     createdAt: c.createdAt?.toISOString?.() || c.createdAt,
     updatedAt: c.updatedAt?.toISOString?.() || c.updatedAt
   }))
+}
+
+export async function ensureAllFoodsUnder18() {
+  const foods = await Food.updateMany(
+    { $or: [{ is18Plus: { $ne: false } }, { is18Plus: { $exists: false } }] },
+    { $set: { is18Plus: false } }
+  )
+  let menus = { modifiedCount: 0 }
+  try {
+    menus = await Restaurant.updateMany(
+      { 'publishedMenu.categories.foods': { $exists: true } },
+      { $set: { 'publishedMenu.categories.$[].foods.$[].is18Plus': false } }
+    )
+  } catch (err) {
+    console.warn('[menu] could not stamp published menus with is18Plus:', err.message)
+  }
+  if (foods.modifiedCount || menus.modifiedCount) {
+    console.log(
+      `[menu] marked ${foods.modifiedCount} food(s) and ${menus.modifiedCount} published menu(s) as under 18`
+    )
+  }
+  return foods.modifiedCount
 }
 
 export async function backfillUnpublishedMenus() {
